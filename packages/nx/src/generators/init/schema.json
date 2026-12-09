@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "PiperInit",
+  "title": "Initialize Piper",
+  "type": "object",
+  "properties": {
+    "packages": { "type": "array", "items": { "type": "string" }, "description": "Globs for versioned packages. Defaults to packages/* and/or libs/*." },
+    "consumers": { "type": "array", "items": { "type": "string" }, "description": "Globs for consuming applications. Defaults to apps/*." },
+    "skipFormat": { "type": "boolean", "default": false, "description": "Skip formatting files." }
+  }
+}

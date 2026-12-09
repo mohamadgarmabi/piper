@@ -1,0 +1,14 @@
+{
+  "executors": {
+    "release": {
+      "implementation": "./dist/src/executors/release/executor.js",
+      "schema": "./src/executors/release/schema.json",
+      "description": "Pack a built package into the immutable Piper store as a new version."
+    },
+    "snapshot": {
+      "implementation": "./dist/src/executors/snapshot/executor.js",
+      "schema": "./src/executors/snapshot/schema.json",
+      "description": "Create or refresh an application's dependency snapshot."
+    }
+  }
+}

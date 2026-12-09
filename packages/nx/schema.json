@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/mohamadgarmabi/piper/schema.json",
+  "title": "Piper configuration (piper.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "versioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": { "const": "independent", "default": "independent" },
+        "source": { "enum": ["version-plans", "cli"], "default": "cli", "description": "Where bump decisions come from. Only \"cli\" is implemented so far." }
+      }
+    },
+    "packages": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Versioned packages, matched by project root.",
+      "properties": {
+        "include": { "type": "array", "items": { "type": "string" }, "default": ["packages/*", "libs/*"] },
+        "exclude": { "type": "array", "items": { "type": "string" }, "default": [] }
+      }
+    },
+    "consumers": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Applications that consume packages.",
+      "properties": {
+        "include": { "type": "array", "items": { "type": "string" }, "default": ["apps/*"] },
+        "exclude": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "dependencyMode": { "$ref": "#/definitions/dependencyMode" }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "registry": { "type": "string" },
+        "channels": { "type": "array", "items": { "type": "string" }, "minItems": 1, "default": ["dev", "staging", "production"] },
+        "autoPublish": { "type": "boolean", "default": false }
+      }
+    },
+    "policies": { "$ref": "#/definitions/policies" },
+    "packageManager": { "enum": ["npm", "pnpm", "auto"], "default": "auto" },
+    "projects": {
+      "type": "object",
+      "description": "Per-project overrides keyed by package name.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dependencyMode": { "$ref": "#/definitions/dependencyMode" },
+          "outputPath": { "type": "string", "description": "Directory to pack, relative to the workspace root (e.g. dist/packages/ui)." },
+          "policies": { "$ref": "#/definitions/policies" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "dependencyMode": {
+      "enum": ["linked", "snapshot", "registry"],
+      "default": "snapshot",
+      "description": "linked: workspace links (unmanaged). snapshot: immutable local artifacts. registry: exact published versions."
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "breakingChanges": { "enum": ["allow", "require-approval", "deny"], "default": "require-approval" },
+        "updateDependents": { "const": "manual", "default": "manual" }
+      }
+    }
+  }
+}

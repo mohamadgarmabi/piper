@@ -1,0 +1,22 @@
+{
+  "name": "@piper/adapter-pnpm",
+  "version": "0.1.0",
+  "description": "pnpm integration for Piper: writes snapshot artifacts into consumer manifests and verifies pnpm-lock.yaml.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src"
+  ],
+  "dependencies": {
+    "@piper/core": "0.1.0",
+    "@piper/adapter-npm": "0.1.0"
+  }
+}

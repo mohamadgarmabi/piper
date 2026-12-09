@@ -1,0 +1,37 @@
+{
+  "name": "@piper/cli",
+  "version": "0.1.0",
+  "description": "Command line interface for Piper.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "piper": "./dist/src/bin.js"
+  },
+  "main": "./dist/src/main.js",
+  "types": "./dist/src/main.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/main.d.ts",
+      "default": "./dist/src/main.js"
+    }
+  },
+  "files": [
+    "dist/src"
+  ],
+  "dependencies": {
+    "@piper/core": "0.1.0",
+    "@piper/adapter-npm": "0.1.0",
+    "@piper/adapter-pnpm": "0.1.0"
+  },
+  "peerDependencies": {
+    "@piper/nx": "0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@piper/nx": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

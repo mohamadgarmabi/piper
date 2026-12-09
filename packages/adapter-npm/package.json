@@ -1,0 +1,21 @@
+{
+  "name": "@piper/adapter-npm",
+  "version": "0.1.0",
+  "description": "npm integration for Piper: writes snapshot artifacts into consumer manifests and verifies package-lock.json.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src"
+  ],
+  "dependencies": {
+    "@piper/core": "0.1.0"
+  }
+}

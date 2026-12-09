@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "title": "Piper release",
+  "type": "object",
+  "properties": {
+    "bump": { "type": "string", "enum": ["major", "minor", "patch", "premajor", "preminor", "prepatch", "prerelease"], "description": "Version bump relative to the latest released version." },
+    "version": { "type": "string", "description": "Explicit version to release (overrides bump)." },
+    "preid": { "type": "string", "default": "next", "description": "Prerelease identifier for pre* bumps." },
+    "approve": { "type": "boolean", "default": false, "description": "Confirm approval for releases that policy marks as requiring it." },
+    "dryRun": { "type": "boolean", "default": false, "description": "Show the plan without writing anything." }
+  }
+}

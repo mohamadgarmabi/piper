@@ -2,6 +2,8 @@
 
 Independent version management and dependency isolation for monorepos.
 
+**Docs:** https://mohamadgarmabi.github.io/piper/
+
 Applications in a monorepo usually consume their sibling packages through workspace links, so every change to `packages/ui` immediately flows into every app. Piper changes that: packages are released as **immutable, content-addressed artifacts**, and each application consumes **explicitly selected versions** recorded in its own **dependency snapshot**.
 
 ```

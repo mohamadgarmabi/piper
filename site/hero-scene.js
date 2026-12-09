@@ -64,7 +64,7 @@ function init() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 0, 11.5);
+  camera.position.set(0, 0, 10);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.75));
   const key = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -141,7 +141,7 @@ function init() {
     accentMat.emissive.copy(accent).multiplyScalar(0.25);
     newMat.color.copy(warn);
     newMat.emissive.copy(warn).multiplyScalar(0.2);
-    appMat.color.copy(cssColor('--surface-2')).lerp(muted, 0.25);
+    appMat.color.copy(cssColor("--surface-2")).lerp(muted, 0.45);
     lineMat.color.copy(accent);
     dotMat.color.copy(accent);
     ringMat.color.copy(warn);
@@ -157,7 +157,7 @@ function init() {
     renderer.setSize(w, h);
     camera.aspect = w / h;
     // Keep the whole diagram in frame on narrow screens.
-    camera.position.z = w / h < 1.15 ? 15 : 11.5;
+    camera.position.z = w / h < 1.15 ? 13.5 : 10;
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(host);

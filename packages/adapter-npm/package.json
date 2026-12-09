@@ -3,6 +3,23 @@
   "version": "0.1.0",
   "description": "npm integration for Piper: writes snapshot artifacts into consumer manifests and verifies package-lock.json.",
   "license": "MIT",
+  "author": "Mohammad Garmabi",
+  "homepage": "https://github.com/mohamadgarmabi/piper/tree/main/packages/adapter-npm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohamadgarmabi/piper.git",
+    "directory": "packages/adapter-npm"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamadgarmabi/piper/issues"
+  },
+  "keywords": [
+    "monorepo",
+    "versioning",
+    "semver",
+    "dependency-isolation",
+    "snapshots"
+  ],
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -17,5 +34,8 @@
   ],
   "dependencies": {
     "@piper/core": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

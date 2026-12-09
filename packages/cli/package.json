@@ -3,6 +3,23 @@
   "version": "0.1.0",
   "description": "Command line interface for Piper.",
   "license": "MIT",
+  "author": "Mohammad Garmabi",
+  "homepage": "https://github.com/mohamadgarmabi/piper/tree/main/packages/cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohamadgarmabi/piper.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamadgarmabi/piper/issues"
+  },
+  "keywords": [
+    "monorepo",
+    "versioning",
+    "semver",
+    "dependency-isolation",
+    "snapshots"
+  ],
   "type": "module",
   "bin": {
     "piper": "./dist/src/bin.js"
@@ -33,5 +50,8 @@
   },
   "engines": {
     "node": ">=20.19"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -132,6 +132,48 @@
     .compare, .grid-2, .grid-3, .pain { grid-template-columns: 1fr; }
     .grid-4 { grid-template-columns: 1fr 1fr; }
   }
+
+  /* ---------- refresh ---------- */
+  :root { --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .05); --accent-2: #7c3aed; }
+  [data-theme="dark"] { --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25); --accent-2: #a78bfa; }
+  body { -webkit-font-smoothing: antialiased; }
+  h2 { font-size: 30px; letter-spacing: -.02em; }
+  main section > h2::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); margin-bottom: 14px; }
+  .card { box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .table-wrap { box-shadow: var(--shadow); }
+  pre { box-shadow: var(--shadow); border: 1px solid #ffffff10; }
+  .btn { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--accent-2))); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .btn.ghost:hover { border-color: var(--accent); }
+
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(900px 420px at 85% 30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(700px 380px at 10% 0%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 70%),
+      var(--bg); }
+  .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(color-mix(in srgb, var(--muted) 35%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
+  .hero-inner { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 56px 20px 48px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: center; }
+  .hero h1 { font-size: clamp(36px, 5.2vw, 58px); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 18px; }
+  .grad { background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .install { margin-top: 18px; }
+  .install code { display: inline-block; font-size: 13.5px; padding: 8px 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; color: var(--muted); }
+  .hero-visual { margin: 0; }
+  #hero-3d { position: relative; height: 420px; border-radius: 18px; border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: var(--shadow); overflow: hidden; cursor: grab; }
+  #hero-3d canvas { display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .8s ease; }
+  #hero-3d.ready canvas { opacity: 1; }
+  #hero-3d.no-webgl::after { content: "ui@2.3.1 · 2.4.0 · 3.0.0  →  app-a · app-b · app-c"; position: absolute; inset: 0; display: grid; place-items: center; font: 14px var(--mono); color: var(--muted); }
+  #hero-caption { margin-top: 12px; text-align: center; font-size: 14px; color: var(--muted); min-height: 1.6em; transition: opacity .3s; }
+  nav.side { top: 76px; }
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; padding: 36px 20px 32px; }
+    #hero-3d { height: 300px; }
+  }
 </style>
 </head>
 <body>
@@ -146,6 +188,25 @@
     </div>
   </div>
 </header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">For Nx and npm/pnpm monorepos</span>
+      <h1>Change a package <span class="grad">without changing every app.</span></h1>
+      <p class="lead">Piper gives every application in your monorepo its own pinned, immutable versions of your shared packages. Release <code>ui@3.0.0</code> today; each app upgrades when it's ready, and can roll back with one command.</p>
+      <div class="cta">
+        <a class="btn primary" href="#quick-start">Get started <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#problem">What problem does it fix?</a>
+      </div>
+      <div class="install"><code>npm install -D @piper/nx @piper/cli</code></div>
+    </div>
+    <figure class="hero-visual">
+      <div id="hero-3d" role="img" aria-label="Animation: the ui package has versions 2.3.1, 2.4.0 and 3.0.0. app-a uses 2.4.0, app-b and app-c use 2.3.1. app-c upgrades to 2.4.0 and later rolls back, while the other apps stay unchanged."></div>
+      <figcaption id="hero-caption">Each app is pinned to its own version of ui.</figcaption>
+    </figure>
+  </div>
+</section>
 
 <div class="layout">
   <nav class="side" id="side">
@@ -167,16 +228,6 @@
   </nav>
 
   <main>
-    <section id="top">
-      <span class="eyebrow">For Nx and npm/pnpm monorepos</span>
-      <h1>Change a package without changing every app.</h1>
-      <p class="lead">Piper gives every application in your monorepo its own pinned, immutable versions of your shared packages. Release <code>ui@3.0.0</code> today; each app upgrades when it's ready, and can roll back with one command.</p>
-      <div class="cta">
-        <a class="btn primary" href="#quick-start">Get started →</a>
-        <a class="btn ghost" href="#problem">What problem does it fix?</a>
-      </div>
-    </section>
-
     <section id="problem">
       <h2>What Piper fixes</h2>
       <p>In most monorepos, apps use shared packages through <strong>workspace links</strong>. Every app always gets the <em>current source</em> of every package. That's convenient until it isn't.</p>
@@ -467,6 +518,12 @@ nx run app-a:piper-snapshot</code></pre>
     });
   }, { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section').forEach((s) => obs.observe(s));
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<script type="module" src="hero-scene.js"></script>
+<script>
+  // If three.js can't load (offline, blocked CDN), show a text fallback.
+  setTimeout(() => { const h = document.getElementById('hero-3d'); if (h && !h.classList.contains('ready')) h.classList.add('no-webgl'); }, 5000);
 </script>
 </body>
 </html>

@@ -34,7 +34,7 @@ function makeLabel(text) {
   const canvas = document.createElement('canvas');
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
   sprite.userData.draw = () => {
     const ratio = 2;
     const font = `600 ${26 * ratio}px ui-monospace, SFMono-Regular, Menlo, monospace`;
@@ -52,6 +52,7 @@ function makeLabel(text) {
     tex.needsUpdate = true;
     sprite.scale.set((w / h) * 0.42, 0.42, 1);
   };
+  sprite.renderOrder = 10;
   sprite.userData.draw();
   return sprite;
 }
@@ -78,7 +79,7 @@ function init() {
   const appMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
   const lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.75 });
   const dotMat = new THREE.MeshBasicMaterial();
-  const ringMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, side: THREE.DoubleSide });
+  const ringMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
 
   // Package versions: faceted gems, stacked like a release history.
   const versionNodes = VERSIONS.map((v, i) => {
@@ -153,7 +154,7 @@ function init() {
   function resize() {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h);
     camera.aspect = w / h;
     // Keep the whole diagram in frame on narrow screens.
     camera.position.z = w / h < 1.15 ? 15 : 11.5;

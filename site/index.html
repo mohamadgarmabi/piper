@@ -199,7 +199,7 @@
         <a class="btn primary" href="#quick-start">Get started <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="#problem">What problem does it fix?</a>
       </div>
-      <div class="install"><code>npm install -D @piper/nx @piper/cli</code></div>
+      <div class="install"><code>npm install -D @piper-dev/nx @piper-dev/cli</code></div>
     </div>
     <figure class="hero-visual">
       <div id="hero-3d" role="img" aria-label="Animation: the ui package has versions 2.3.1, 2.4.0 and 3.0.0. app-a uses 2.4.0, app-b and app-c use 2.3.1. app-c upgrades to 2.4.0 and later rolls back, while the other apps stay unchanged."></div>
@@ -290,8 +290,8 @@
         <button class="tab" role="tab" aria-selected="false" data-tab="plain">npm / pnpm workspace</button>
       </div>
       <div class="panel" data-panel="nx">
-<pre><code>npm install -D @piper/nx @piper/cli
-nx g @piper/nx:init          <span class="c"># creates piper.json and registers the plugin</span>
+<pre><code>npm install -D @piper-dev/nx @piper-dev/cli
+nx g @piper-dev/nx:init          <span class="c"># creates piper.json and registers the plugin</span>
 
 npx piper release utils      <span class="c"># first release uses the version in package.json</span>
 npx piper release ui
@@ -299,7 +299,7 @@ npx piper snapshot           <span class="c"># pin every app to what it uses tod
 npm install                  <span class="c"># apps now install from .piper/store</span></code></pre>
       </div>
       <div class="panel" data-panel="plain" hidden>
-<pre><code>npm install -D @piper/cli
+<pre><code>npm install -D @piper-dev/cli
 npx piper init               <span class="c"># creates piper.json (packages/* and apps/* by default)</span>
 
 npx piper release utils
@@ -370,7 +370,7 @@ nx run app-a:piper-snapshot</code></pre>
       <h2>Configuration</h2>
       <p><code>piper.json</code> sits at the workspace root. Every field is optional; these are the defaults plus two example overrides:</p>
 <pre><code>{
-  "$schema": "./node_modules/@piper/nx/schema.json",
+  "$schema": "./node_modules/@piper-dev/nx/schema.json",
   "packages":  { "include": ["packages/*"], "exclude": ["packages/internal-*"] },
   "consumers": { "include": ["apps/*"], "dependencyMode": "snapshot" },
   "release":   { "channels": ["dev", "staging", "production"] },
@@ -431,11 +431,11 @@ nx run app-a:piper-snapshot</code></pre>
         <table>
           <thead><tr><th>Package</th><th>Role</th></tr></thead>
           <tbody>
-            <tr><td><code>@piper/core</code></td><td>The engine: versions, store, resolver, snapshots, policies. Works without Nx.</td></tr>
-            <tr><td><code>@piper/nx</code></td><td>Reads the Nx project graph, adds targets, generator and executors.</td></tr>
-            <tr><td><code>@piper/cli</code></td><td>The <code>piper</code> command.</td></tr>
-            <tr><td><code>@piper/adapter-npm</code></td><td>Updates <code>package.json</code>, checks <code>package-lock.json</code>.</td></tr>
-            <tr><td><code>@piper/adapter-pnpm</code></td><td>The same for pnpm.</td></tr>
+            <tr><td><code>@piper-dev/core</code></td><td>The engine: versions, store, resolver, snapshots, policies. Works without Nx.</td></tr>
+            <tr><td><code>@piper-dev/nx</code></td><td>Reads the Nx project graph, adds targets, generator and executors.</td></tr>
+            <tr><td><code>@piper-dev/cli</code></td><td>The <code>piper</code> command.</td></tr>
+            <tr><td><code>@piper-dev/adapter-npm</code></td><td>Updates <code>package.json</code>, checks <code>package-lock.json</code>.</td></tr>
+            <tr><td><code>@piper-dev/adapter-pnpm</code></td><td>The same for pnpm.</td></tr>
           </tbody>
         </table>
       </div>

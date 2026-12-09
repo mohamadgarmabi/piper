@@ -1,5 +1,5 @@
 {
-  "name": "@piper/core",
+  "name": "@piper-dev/core",
   "version": "0.1.0",
   "description": "Framework-independent version management and dependency isolation engine for monorepos.",
   "license": "MIT",

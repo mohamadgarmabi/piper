@@ -1,4 +1,4 @@
-import type { ExecutionPlan, SnapshotChange, StatusResult } from '@piper/core';
+import type { ExecutionPlan, SnapshotChange, StatusResult } from '@piper-dev/core';
 
 export function renderPlan(plan: ExecutionPlan): string {
   const lines = [`${plan.dryRun ? '[dry-run] ' : ''}piper ${plan.command}`];

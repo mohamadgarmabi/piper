@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { ProjectGraph } from '@nx/devkit';
-import type { PiperConfig, WorkspaceProject, WorkspaceProvider } from '@piper/core';
-import { matchesAny } from '@piper/core';
+import type { PiperConfig, WorkspaceProject, WorkspaceProvider } from '@piper-dev/core';
+import { matchesAny } from '@piper-dev/core';
 
 /**
  * WorkspaceProvider backed by the Nx Project Graph. Nx stays the source of

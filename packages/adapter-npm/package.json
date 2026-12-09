@@ -1,5 +1,5 @@
 {
-  "name": "@piper/adapter-npm",
+  "name": "@piper-dev/adapter-npm",
   "version": "0.1.0",
   "description": "npm integration for Piper: writes snapshot artifacts into consumer manifests and verifies package-lock.json.",
   "license": "MIT",
@@ -33,7 +33,7 @@
     "dist/src"
   ],
   "dependencies": {
-    "@piper/core": "0.1.0"
+    "@piper-dev/core": "0.1.0"
   },
   "publishConfig": {
     "access": "public"

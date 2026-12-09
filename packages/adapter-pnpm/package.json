@@ -1,5 +1,5 @@
 {
-  "name": "@piper/adapter-pnpm",
+  "name": "@piper-dev/adapter-pnpm",
   "version": "0.1.0",
   "description": "pnpm integration for Piper: writes snapshot artifacts into consumer manifests and verifies pnpm-lock.yaml.",
   "license": "MIT",
@@ -33,8 +33,8 @@
     "dist/src"
   ],
   "dependencies": {
-    "@piper/core": "0.1.0",
-    "@piper/adapter-npm": "0.1.0"
+    "@piper-dev/core": "0.1.0",
+    "@piper-dev/adapter-npm": "0.1.0"
   },
   "publishConfig": {
     "access": "public"

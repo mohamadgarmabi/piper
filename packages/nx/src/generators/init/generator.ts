@@ -1,6 +1,6 @@
 import type { Tree } from '@nx/devkit';
 import { formatFiles, logger, readNxJson, updateNxJson, writeJson } from '@nx/devkit';
-import { CONFIG_FILE, initialConfig } from '@piper/core';
+import { CONFIG_FILE, initialConfig } from '@piper-dev/core';
 
 export interface InitGeneratorSchema {
   packages?: string[];
@@ -8,10 +8,10 @@ export interface InitGeneratorSchema {
   skipFormat?: boolean;
 }
 
-const PLUGIN = '@piper/nx/plugin';
+const PLUGIN = '@piper-dev/nx/plugin';
 
 /**
- * `nx g @piper/nx:init`
+ * `nx g @piper-dev/nx:init`
  *  - writes piper.json with sensible defaults (detects libs/ vs packages/)
  *  - registers the inference plugin in nx.json
  *  - ignores Piper's temp/lock files; the store and snapshots are meant to be committed

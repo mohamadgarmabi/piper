@@ -1,0 +1,21 @@
+{
+  "name": "piper-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b packages/core packages/adapter-npm packages/adapter-pnpm packages/nx packages/cli",
+    "test": "npm run build && node --test packages/*/dist/test/*.test.js",
+    "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@nx/devkit": "^21.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

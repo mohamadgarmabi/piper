@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piper — independent versions for monorepo packages</title>
+<meta name="description" content="Piper gives every app in your monorepo its own pinned, immutable package versions. Release a package without upgrading every app, and roll back with one command.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 23V9h7a5 5 0 0 1 0 10h-3' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --surface-2: #f3f1ec; --text: #1c1b19; --muted: #5f5c55;
+    --border: #e4e0d7; --accent: #0f766e; --accent-soft: #d8efec; --warn: #b4530a; --warn-soft: #fbe9d8;
+    --code-bg: #1f2328; --code-text: #e6edf3; --radius: 12px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #121416; --surface: #1a1d20; --surface-2: #22262a; --text: #ecebe8; --muted: #a3a09a;
+    --border: #2f3438; --accent: #2dd4bf; --accent-soft: #123a36; --warn: #f59e0b; --warn-soft: #3a2a12;
+    --code-bg: #0b0d0f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: .9em; background: var(--surface-2); padding: .1em .35em; border-radius: 5px; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  .top-inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: #fff; font-size: 15px; }
+  [data-theme="dark"] .brand-mark { color: #0b2a27; }
+  .top-links { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .top-links a, .icon-btn { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 0; background: none; cursor: pointer; font-family: inherit; }
+  .top-links a:hover, .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .menu-btn { display: none; }
+
+  .layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: 0 20px; }
+  nav.side { position: sticky; top: 76px; align-self: start; padding: 28px 0; max-height: calc(100vh - 76px); overflow: auto; }
+  nav.side .group { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+  nav.side a { display: block; padding: 5px 10px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: 14.5px; border-left: 2px solid transparent; }
+  nav.side a:hover { color: var(--text); background: var(--surface-2); }
+  nav.side a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); border-radius: 0 7px 7px 0; }
+
+  main { padding: 28px 0 80px; min-width: 0; }
+  section { padding-top: 12px; margin-bottom: 56px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.02em; margin: 18px 0 16px; }
+  h2 { font-size: 28px; letter-spacing: -.01em; margin: 0 0 12px; }
+  h3 { font-size: 18px; margin: 26px 0 8px; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 680px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  [data-theme="dark"] .btn.primary { color: #0b2a27; }
+  .btn.ghost { border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  /* before / after */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .compare .card h3 { margin-top: 0; display: flex; align-items: center; gap: 8px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .tag.bad { color: var(--warn); background: var(--warn-soft); }
+  .tag.good { color: var(--accent); background: var(--accent-soft); }
+  .diagram { display: grid; gap: 10px; margin: 14px 0; }
+  .pkg { font-family: var(--mono); font-size: 13.5px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px dashed var(--border); text-align: center; }
+  .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .app { font-size: 13px; text-align: center; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+  .app b { display: block; font-family: var(--mono); font-size: 12.5px; margin-top: 2px; }
+  .app.hot b { color: var(--warn); }
+  .app.pinned b { color: var(--accent); }
+  .arrow { text-align: center; color: var(--muted); font-size: 13px; }
+  .compare p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .pain { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .pain .card { padding: 16px 18px; }
+  .pain strong { display: block; margin-bottom: 2px; }
+  .pain span { color: var(--muted); font-size: 14.5px; }
+  .fix { color: var(--accent); font-size: 14px; margin-top: 8px; display: block; font-weight: 600; }
+
+  .steps { counter-reset: s; }
+  .step { position: relative; padding-left: 0; }
+  .step .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  [data-theme="dark"] .step .num { color: #0b2a27; }
+  .step strong { display: block; }
+  .step span { color: var(--muted); font-size: 14px; }
+
+  pre { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 10px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.6 var(--mono); margin: 12px 0; }
+  pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  pre .c { color: #8b949e; }
+  .copy { position: absolute; top: 8px; right: 8px; background: #ffffff1a; color: #e6edf3; border: 0; border-radius: 6px; font-size: 12px; padding: 4px 9px; cursor: pointer; font-family: var(--sans); }
+  .copy:hover { background: #ffffff33; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-top: 12px; }
+  .tab { border: 0; background: none; padding: 8px 14px; font: 600 14px var(--sans); color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td code { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .table-wrap table { margin: 0; }
+  .table-wrap tr:last-child td { border-bottom: 0; }
+
+  .note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 14.5px; margin: 14px 0; }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+
+  .status-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .status-list li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+  .dot.done { background: var(--accent); }
+  .dot.next { background: var(--border); border: 1px solid var(--muted); }
+
+  footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; padding: 24px 20px; text-align: center; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    nav.side { display: none; position: fixed; inset: 57px 0 0 0; background: var(--bg); z-index: 9; padding: 12px 20px; max-height: none; }
+    nav.side.open { display: block; }
+    .menu-btn { display: inline-block; }
+    .compare, .grid-2, .grid-3, .pain { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <button class="icon-btn menu-btn" id="menu" aria-label="Open navigation">☰</button>
+    <a class="brand" href="#top"><span class="brand-mark">P</span>Piper</a>
+    <div class="top-links">
+      <a href="#quick-start">Get started</a>
+      <a href="https://github.com/mohamadgarmabi/piper">GitHub</a>
+      <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side">
+    <div class="group">Overview</div>
+    <a href="#top">Introduction</a>
+    <a href="#problem">What Piper fixes</a>
+    <a href="#how">How it works</a>
+    <div class="group">Guide</div>
+    <a href="#quick-start">Quick start</a>
+    <a href="#workflow">Everyday workflow</a>
+    <a href="#commands">Commands</a>
+    <a href="#config">Configuration</a>
+    <a href="#modes">Dependency modes</a>
+    <div class="group">Reference</div>
+    <a href="#guarantees">Guarantees</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#faq">FAQ</a>
+    <a href="#status">Status &amp; roadmap</a>
+  </nav>
+
+  <main>
+    <section id="top">
+      <span class="eyebrow">For Nx and npm/pnpm monorepos</span>
+      <h1>Change a package without changing every app.</h1>
+      <p class="lead">Piper gives every application in your monorepo its own pinned, immutable versions of your shared packages. Release <code>ui@3.0.0</code> today; each app upgrades when it's ready, and can roll back with one command.</p>
+      <div class="cta">
+        <a class="btn primary" href="#quick-start">Get started →</a>
+        <a class="btn ghost" href="#problem">What problem does it fix?</a>
+      </div>
+    </section>
+
+    <section id="problem">
+      <h2>What Piper fixes</h2>
+      <p>In most monorepos, apps use shared packages through <strong>workspace links</strong>. Every app always gets the <em>current source</em> of every package. That's convenient until it isn't.</p>
+
+      <div class="compare">
+        <div class="card">
+          <h3><span class="tag bad">Without Piper</span></h3>
+          <div class="diagram">
+            <div class="pkg">packages/ui &nbsp;(whatever is on main)</div>
+            <div class="arrow">↓ workspace link — every change flows everywhere</div>
+            <div class="apps">
+              <div class="app hot">app-a<b>ui@main</b></div>
+              <div class="app hot">app-b<b>ui@main</b></div>
+              <div class="app hot">app-c<b>ui@main</b></div>
+            </div>
+          </div>
+          <p>A breaking change in <code>ui</code> breaks all three apps at once. You can't ship app-a's new feature without also re-testing app-b and app-c.</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag good">With Piper</span></h3>
+          <div class="diagram">
+            <div class="pkg">ui releases: 2.3.1 · 2.4.0 · 3.0.0 &nbsp;(immutable)</div>
+            <div class="arrow">↓ each app picks its own version</div>
+            <div class="apps">
+              <div class="app pinned">app-a<b>ui@2.4.0</b></div>
+              <div class="app pinned">app-b<b>ui@2.3.1</b></div>
+              <div class="app pinned">app-c<b>ui@2.3.1</b></div>
+            </div>
+          </div>
+          <p>Releasing <code>ui@3.0.0</code> changes nothing until an app upgrades on purpose. Each app is tested against exactly what it ships.</p>
+        </div>
+      </div>
+
+      <h3>The specific problems</h3>
+      <div class="pain">
+        <div class="card"><strong>Every package change hits every app</strong><span>A one-line change in a shared library forces every consumer to rebuild, retest and redeploy.</span><span class="fix">→ Apps only move when they upgrade.</span></div>
+        <div class="card"><strong>No independent upgrades</strong><span>Team A needs the new <code>ui</code>; team B isn't ready. With links, you can't have both.</span><span class="fix">→ Different apps, different versions.</span></div>
+        <div class="card"><strong>Rollback means reverting source</strong><span>If a package release breaks production, you revert commits and hope nothing else depended on them.</span><span class="fix">→ <code>piper rollback</code> restores the last snapshot.</span></div>
+        <div class="card"><strong>"Works on my machine" builds</strong><span>What an app built against depends on which commit you happened to check out.</span><span class="fix">→ Snapshots pin exact versions and hashes.</span></div>
+      </div>
+      <div class="note">You don't need to publish anything to npm. Piper keeps released packages in a local store inside your repo.</div>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <p>Four ideas, in order:</p>
+      <div class="grid-4 steps">
+        <div class="card step"><div class="num">1</div><strong>Release</strong><span>Pack a package into a file. Same source always gives the exact same bytes.</span></div>
+        <div class="card step"><div class="num">2</div><strong>Store</strong><span>Keep it in <code>.piper/store</code> forever. A version can never be overwritten.</span></div>
+        <div class="card step"><div class="num">3</div><strong>Snapshot</strong><span>Each app gets a file listing the exact versions (and hashes) it uses.</span></div>
+        <div class="card step"><div class="num">4</div><strong>Install</strong><span>The app's <code>package.json</code> points at those files. npm or pnpm installs them normally.</span></div>
+      </div>
+      <p style="margin-top:16px">Nx still does what Nx is good at: it finds your projects, builds packages before they're released and schedules tasks. Piper only adds versions on top.</p>
+    </section>
+
+    <section id="quick-start">
+      <h2>Quick start</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="nx">Nx workspace</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="plain">npm / pnpm workspace</button>
+      </div>
+      <div class="panel" data-panel="nx">
+<pre><code>npm install -D @piper/nx @piper/cli
+nx g @piper/nx:init          <span class="c"># creates piper.json and registers the plugin</span>
+
+npx piper release utils      <span class="c"># first release uses the version in package.json</span>
+npx piper release ui
+npx piper snapshot           <span class="c"># pin every app to what it uses today</span>
+npm install                  <span class="c"># apps now install from .piper/store</span></code></pre>
+      </div>
+      <div class="panel" data-panel="plain" hidden>
+<pre><code>npm install -D @piper/cli
+npx piper init               <span class="c"># creates piper.json (packages/* and apps/* by default)</span>
+
+npx piper release utils
+npx piper release ui
+npx piper snapshot
+npm install                  <span class="c"># or: pnpm install</span></code></pre>
+      </div>
+      <div class="note">Release packages in dependency order: if <code>ui</code> depends on <code>utils</code>, release <code>utils</code> first. Piper tells you if you forget.</div>
+    </section>
+
+    <section id="workflow">
+      <h2>Everyday workflow</h2>
+      <h3>Ship a new version of a package</h3>
+<pre><code>npx piper release ui --bump=minor        <span class="c"># ui@2.4.0 — no app changes yet</span></code></pre>
+      <h3>Move one app to it</h3>
+<pre><code>npx piper install ui@2.4.0 --project=app-a
+npm install</code></pre>
+      <h3>Upgrade to the latest (majors need confirmation)</h3>
+<pre><code>npx piper upgrade ui --project=app-b                     <span class="c"># refuses a breaking jump</span>
+npx piper upgrade ui --project=app-b --allow-breaking</code></pre>
+      <h3>Something broke? Roll back</h3>
+<pre><code>npx piper rollback --project=app-a
+npm install</code></pre>
+      <h3>See who uses what</h3>
+<pre><code>npx piper status      <span class="c"># versions, outdated packages, integrity and isolation checks</span>
+npx piper diff app-a app-b</code></pre>
+      <p>Every command that changes files accepts <code>--dry-run</code> to preview the plan first.</p>
+    </section>
+
+    <section id="commands">
+      <h2>Commands</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>piper init</code></td><td>Create <code>piper.json</code></td></tr>
+            <tr><td><code>piper release &lt;pkg&gt; [--bump=minor | --version=x.y.z] [--approve]</code></td><td>Pack a package as a new immutable version</td></tr>
+            <tr><td><code>piper install &lt;pkg&gt;[@version] --project=&lt;app&gt;</code></td><td>Add or pin a version in one app</td></tr>
+            <tr><td><code>piper upgrade &lt;pkg&gt; --project=&lt;app&gt; [--to=range] [--allow-breaking]</code></td><td>Move one app to a newer version</td></tr>
+            <tr><td><code>piper snapshot [--project=&lt;app&gt;]</code></td><td>Create or refresh snapshots</td></tr>
+            <tr><td><code>piper rollback --project=&lt;app&gt; [--to=&lt;revision&gt;]</code></td><td>Restore a previous snapshot</td></tr>
+            <tr><td><code>piper status</code></td><td>Version matrix, integrity and isolation checks</td></tr>
+            <tr><td><code>piper graph</code></td><td>Packages, versions and which apps use them</td></tr>
+            <tr><td><code>piper diff &lt;app&gt; [&lt;other-app&gt;]</code></td><td>Compare two apps, or two revisions of one app</td></tr>
+            <tr><td><code>piper promote &lt;pkg&gt;@&lt;version&gt; --to=&lt;channel&gt;</code></td><td>Move a version from dev → staging → production</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Options for every command</h3>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td><code>--dry-run</code></td><td>Show the plan, change nothing</td></tr>
+            <tr><td><code>--json</code></td><td>Machine-readable output for CI</td></tr>
+            <tr><td><code>--cwd=&lt;dir&gt;</code></td><td>Run in another workspace</td></tr>
+            <tr><td><code>--no-nx</code></td><td>Ignore Nx and use <code>piper.json</code> globs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Exit codes</h3>
+      <p><code>0</code> ok · <code>1</code> error · <code>2</code> usage · <code>3</code> blocked by policy · <code>4</code> integrity failure · <code>5</code> can't resolve versions · <code>6</code> invalid config</p>
+      <h3>Through Nx</h3>
+<pre><code>nx run ui:piper-release --bump=minor     <span class="c"># builds ui first</span>
+nx run app-a:piper-snapshot</code></pre>
+    </section>
+
+    <section id="config">
+      <h2>Configuration</h2>
+      <p><code>piper.json</code> sits at the workspace root. Every field is optional; these are the defaults plus two example overrides:</p>
+<pre><code>{
+  "$schema": "./node_modules/@piper/nx/schema.json",
+  "packages":  { "include": ["packages/*"], "exclude": ["packages/internal-*"] },
+  "consumers": { "include": ["apps/*"], "dependencyMode": "snapshot" },
+  "release":   { "channels": ["dev", "staging", "production"] },
+  "policies":  { "breakingChanges": "require-approval" },
+  "packageManager": "auto",
+  "projects": {
+    "ui":         { "outputPath": "dist/packages/ui" },
+    "legacy-app": { "dependencyMode": "linked" }
+  }
+}</code></pre>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>packages</code></td><td>Which folders are versioned packages</td></tr>
+            <tr><td><code>consumers</code></td><td>Which folders are apps, and how they consume packages</td></tr>
+            <tr><td><code>policies.breakingChanges</code></td><td><code>allow</code>, <code>require-approval</code> (needs <code>--approve</code>) or <code>deny</code></td></tr>
+            <tr><td><code>projects.&lt;name&gt;.outputPath</code></td><td>Release the build output instead of the source folder</td></tr>
+            <tr><td><code>packageManager</code></td><td><code>npm</code>, <code>pnpm</code> or <code>auto</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Mistakes are reported plainly, e.g. <em>“consumers.dependencyMode must be one of "linked", "snapshot", "registry"”</em>.</p>
+    </section>
+
+    <section id="modes">
+      <h2>Dependency modes</h2>
+      <div class="grid-3">
+        <div class="card"><strong>snapshot</strong> <span class="tag good">default</span><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Apps install packages from immutable files in <code>.piper/store</code>. No registry needed.</p></div>
+        <div class="card"><strong>registry</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Apps get exact versions from npm or a private registry.</p></div>
+        <div class="card"><strong>linked</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Classic workspace links. Piper leaves the app alone.</p></div>
+      </div>
+      <h3>Good to know</h3>
+      <div class="note warn"><strong>TypeScript path aliases bypass isolation.</strong> Nx workspaces often map package names to source in <code>tsconfig.base.json</code>. <code>piper status</code> lists every alias that affects an app; override <code>paths</code> in that app's tsconfig.</div>
+      <ul>
+        <li>Each app uses one version of each package; packages it needs indirectly are listed in its <code>package.json</code> too.</li>
+        <li>Commit the <code>.piper/</code> folder so every machine and CI sees the same versions.</li>
+        <li>Bundler aliases (webpack/vite <code>resolve.alias</code>) aren't detected yet.</li>
+      </ul>
+    </section>
+
+    <section id="guarantees">
+      <h2>Guarantees</h2>
+      <div class="grid-2">
+        <div class="card"><strong>Releasing never upgrades apps</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Apps change only through <code>install</code>, <code>upgrade</code> or <code>rollback</code>.</p></div>
+        <div class="card"><strong>Versions are immutable</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Re-releasing a version with different content is refused.</p></div>
+        <div class="card"><strong>Reproducible</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Same source → same bytes → same hash. Snapshots resolve identically everywhere.</p></div>
+        <div class="card"><strong>Tamper-evident</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Every artifact is hashed; <code>status</code> checks files and the lockfile against snapshots.</p></div>
+        <div class="card"><strong>Safe writes</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Atomic file updates, a lock for concurrent runs, and cleanup of interrupted releases.</p></div>
+        <div class="card"><strong>Full history</strong><p style="color:var(--muted);font-size:14.5px;margin:6px 0 0">Every snapshot revision is kept; rollback adds a new revision instead of rewriting history.</p></div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <p>A small core with replaceable adapters:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><code>@piper/core</code></td><td>The engine: versions, store, resolver, snapshots, policies. Works without Nx.</td></tr>
+            <tr><td><code>@piper/nx</code></td><td>Reads the Nx project graph, adds targets, generator and executors.</td></tr>
+            <tr><td><code>@piper/cli</code></td><td>The <code>piper</code> command.</td></tr>
+            <tr><td><code>@piper/adapter-npm</code></td><td>Updates <code>package.json</code>, checks <code>package-lock.json</code>.</td></tr>
+            <tr><td><code>@piper/adapter-pnpm</code></td><td>The same for pnpm.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>What's on disk</h3>
+<pre><code>.piper/
+  store/ui/2.4.0/ui-2.4.0.tgz          <span class="c"># the released package</span>
+  store/ui/2.4.0/metadata.json         <span class="c"># hash and dependencies</span>
+  snapshots/app-a.json                 <span class="c"># what app-a uses now</span>
+  snapshots/.history/app-a/000002.json <span class="c"># every past revision</span>
+  channels/staging.json                <span class="c"># which versions are in staging</span></code></pre>
+      <p>More detail: <a href="https://github.com/mohamadgarmabi/piper/blob/main/docs/architecture.md">architecture.md</a> · <a href="https://github.com/mohamadgarmabi/piper/blob/main/docs/dependency-modes.md">dependency-modes.md</a></p>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details><summary>Do I have to publish packages to npm?</summary><p>No. The default <code>snapshot</code> mode works entirely from <code>.piper/store</code> in your repo.</p></details>
+      <details><summary>Does Piper replace Nx?</summary><p>No. Nx keeps finding projects, building and caching. Piper only decides which version of a package each app uses.</p></details>
+      <details><summary>Can I adopt it gradually?</summary><p>Yes. Set <code>"dependencyMode": "linked"</code> for apps you haven't migrated; Piper won't touch them.</p></details>
+      <details><summary>How is this different from Changesets or Nx Release?</summary><p>Those tools version and publish packages. Piper is about the other side: letting each app consume a different, pinned version inside the same repo, with snapshots and rollback.</p></details>
+      <details><summary>What happens if two packages need different versions of a third?</summary><p>Piper looks for a combination that satisfies everyone. If none exists it stops and lists exactly who requires what.</p></details>
+    </section>
+
+    <section id="status">
+      <h2>Status &amp; roadmap</h2>
+      <ul class="status-list">
+        <li><span class="dot done"></span>Core engine: versions, store, resolver, snapshots, rollback</li>
+        <li><span class="dot done"></span>Nx plugin, generator and executors</li>
+        <li><span class="dot done"></span>CLI with dry-run, JSON output and exit codes</li>
+        <li><span class="dot done"></span>npm and pnpm adapters</li>
+        <li><span class="dot next"></span>Version plans, registry publishing, remote artifact storage</li>
+        <li><span class="dot next"></span>Approval workflow and audit log</li>
+        <li><span class="dot next"></span>Turborepo and Yarn adapters, dashboard</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer>Piper · MIT License · <a href="https://github.com/mohamadgarmabi/piper">github.com/mohamadgarmabi/piper</a></footer>
+
+<script>
+  // Theme: remember choice, default to system.
+  const root = document.documentElement;
+  const saved = (() => { try { return localStorage.getItem('piper-theme'); } catch { return null; } })();
+  root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.getElementById('theme').onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('piper-theme', root.dataset.theme); } catch {}
+  };
+
+  // Mobile menu.
+  const side = document.getElementById('side');
+  document.getElementById('menu').onclick = () => side.classList.toggle('open');
+  side.addEventListener('click', (e) => { if (e.target.tagName === 'A') side.classList.remove('open'); });
+
+  // Tabs.
+  document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', x === t));
+    document.querySelectorAll('.panel').forEach((p) => p.hidden = p.dataset.panel !== t.dataset.tab);
+  });
+
+  // Copy buttons on code blocks (copies without comments).
+  document.querySelectorAll('pre').forEach((pre) => {
+    const b = document.createElement('button');
+    b.className = 'copy'; b.textContent = 'Copy';
+    b.onclick = async () => {
+      const code = pre.querySelector('code').cloneNode(true);
+      code.querySelectorAll('.c').forEach((c) => c.remove());
+      const text = code.textContent.split('\n').map((l) => l.trimEnd()).join('\n').trim();
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1500);
+    };
+    pre.appendChild(b);
+  });
+
+  // Highlight the current section in the sidebar.
+  const links = [...side.querySelectorAll('a')];
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section').forEach((s) => obs.observe(s));
+</script>
+</body>
+</html>

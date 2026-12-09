@@ -16,7 +16,7 @@ import {
 } from '../src/index.js';
 import { monorepo, readJsonFile, tmpWorkspace, writeFiles } from './fixture.js';
 
-/** Test adapter recording the file: specs it would write (mirrors @piper/adapter-npm). */
+/** Test adapter recording the file: specs it would write (mirrors @piper-dev/adapter-npm). */
 class RecordingAdapter implements PackageManagerAdapter {
   readonly name = 'recording';
   async detect() {

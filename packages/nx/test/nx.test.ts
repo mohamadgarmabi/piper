@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
 import type { ProjectGraph } from '@nx/devkit';
-import { Piper, resolveConfig } from '@piper/core';
+import { Piper, resolveConfig } from '@piper-dev/core';
 import { NxWorkspaceProvider } from '../src/nx-workspace-provider.js';
 import { createNodesV2 } from '../src/plugin.js';
 
@@ -80,9 +80,9 @@ describe('createNodesV2', () => {
     const byFile = Object.fromEntries(results.map(([f, r]) => [f, r.projects]));
     assert.deepEqual(Object.keys(byFile).sort(), ['apps/web/package.json', 'libs/shared-ui/package.json']);
     const ui = byFile['libs/shared-ui/package.json']!['libs/shared-ui']!;
-    assert.equal(ui.targets!['piper-release']!.executor, '@piper/nx:release');
+    assert.equal(ui.targets!['piper-release']!.executor, '@piper-dev/nx:release');
     assert.deepEqual(ui.targets!['piper-release']!.dependsOn, ['build']);
-    assert.equal(byFile['apps/web/package.json']!['apps/web']!.targets!['piper-snapshot']!.executor, '@piper/nx:snapshot');
+    assert.equal(byFile['apps/web/package.json']!['apps/web']!.targets!['piper-snapshot']!.executor, '@piper-dev/nx:snapshot');
   });
 
   it('does nothing when piper.json is absent', async () => {

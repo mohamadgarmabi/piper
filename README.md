@@ -1,8 +1,12 @@
 # Piper
 
+[![Docs](https://img.shields.io/badge/docs-mohamadgarmabi.github.io%2Fpiper-0f766e)](https://mohamadgarmabi.github.io/piper/)
+[![CI](https://github.com/mohamadgarmabi/piper/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamadgarmabi/piper/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Independent version management and dependency isolation for monorepos.
 
-**Docs:** https://mohamadgarmabi.github.io/piper/
+📖 **Documentation: [mohamadgarmabi.github.io/piper](https://mohamadgarmabi.github.io/piper/)** — what Piper fixes, quick start, commands and configuration.
 
 Applications in a monorepo usually consume their sibling packages through workspace links, so every change to `packages/ui` immediately flows into every app. Piper changes that: packages are released as **immutable, content-addressed artifacts**, and each application consumes **explicitly selected versions** recorded in its own **dependency snapshot**.
 
@@ -18,7 +22,7 @@ Publishing `ui@3.0.0` changes nothing for any app until that app upgrades on pur
 
 ## Principles
 
-- Nx is the orchestration layer, not the version engine. `@piper/core` has no Nx (or Turborepo) dependency.
+- Nx is the orchestration layer, not the version engine. `@piper-dev/core` has no Nx (or Turborepo) dependency.
 - Releasing a package never upgrades its consumers.
 - Artifacts are immutable and reproducible: the same source always packs to the same bytes.
 - Every snapshot pins exact versions and integrity hashes.
@@ -28,17 +32,17 @@ Publishing `ui@3.0.0` changes nothing for any app until that app upgrades on pur
 
 | Package | Responsibility |
 | --- | --- |
-| [`@piper/core`](packages/core) | SemVer engine, dependency graph, resolver, artifact store, snapshots, policies, channels |
-| [`@piper/nx`](packages/nx) | Nx Project Graph provider, inferred targets, `init` generator, `release`/`snapshot` executors, config JSON schema |
-| [`@piper/cli`](packages/cli) | The `piper` command |
-| [`@piper/adapter-npm`](packages/adapter-npm) | Writes snapshots into `package.json`, verifies `package-lock.json` |
-| [`@piper/adapter-pnpm`](packages/adapter-pnpm) | Same for pnpm / `pnpm-lock.yaml` |
+| [`@piper-dev/core`](packages/core) | SemVer engine, dependency graph, resolver, artifact store, snapshots, policies, channels |
+| [`@piper-dev/nx`](packages/nx) | Nx Project Graph provider, inferred targets, `init` generator, `release`/`snapshot` executors, config JSON schema |
+| [`@piper-dev/cli`](packages/cli) | The `piper` command |
+| [`@piper-dev/adapter-npm`](packages/adapter-npm) | Writes snapshots into `package.json`, verifies `package-lock.json` |
+| [`@piper-dev/adapter-pnpm`](packages/adapter-pnpm) | Same for pnpm / `pnpm-lock.yaml` |
 
 ## Quick start (Nx workspace)
 
 ```sh
-npm install -D @piper/nx @piper/cli
-nx g @piper/nx:init          # writes piper.json, registers the plugin in nx.json
+npm install -D @piper-dev/nx @piper-dev/cli
+nx g @piper-dev/nx:init          # writes piper.json, registers the plugin in nx.json
 
 npx piper release utils      # first release uses the version in package.json
 npx piper release ui
@@ -71,11 +75,11 @@ Every mutating command supports `--dry-run` (prints the execution plan, writes n
 
 ## Configuration
 
-`piper.json` (validated against [`@piper/nx/schema.json`](packages/nx/schema.json); every field has a default):
+`piper.json` (validated against [`@piper-dev/nx/schema.json`](packages/nx/schema.json); every field has a default):
 
 ```json
 {
-  "$schema": "./node_modules/@piper/nx/schema.json",
+  "$schema": "./node_modules/@piper-dev/nx/schema.json",
   "versioning": { "strategy": "independent", "source": "cli" },
   "packages": { "include": ["packages/*"], "exclude": ["packages/internal-*"] },
   "consumers": { "include": ["apps/*"], "dependencyMode": "snapshot" },
@@ -104,6 +108,7 @@ Commit `.piper/` (except `tmp/` and `lock`) so snapshots are reproducible on eve
 
 ## Docs
 
+- [Documentation site](https://mohamadgarmabi.github.io/piper/)
 - [Architecture](docs/architecture.md)
 - [Dependency modes and their limitations](docs/dependency-modes.md)
 

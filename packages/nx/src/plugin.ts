@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { CreateNodesResultV2, CreateNodesV2, TargetConfiguration } from '@nx/devkit';
-import { CONFIG_FILE, loadConfig, matchesAny } from '@piper/core';
+import { CONFIG_FILE, loadConfig, matchesAny } from '@piper-dev/core';
 
 export interface PiperPluginOptions {
   releaseTargetName?: string;
@@ -13,8 +13,8 @@ export interface PiperPluginOptions {
  * orchestration (dependsOn, caching of the build, affected) instead of
  * Piper reimplementing any of it:
  *
- *   <package>:piper-release   -> @piper/nx:release  (dependsOn: build)
- *   <consumer>:piper-snapshot -> @piper/nx:snapshot
+ *   <package>:piper-release   -> @piper-dev/nx:release  (dependsOn: build)
+ *   <consumer>:piper-snapshot -> @piper-dev/nx:snapshot
  *
  * Release and snapshot targets are never cached: they write to .piper/.
  */
@@ -42,14 +42,14 @@ export const createNodesV2: CreateNodesV2<PiperPluginOptions> = [
       const targets: Record<string, TargetConfiguration> = {};
       if (isPackage) {
         targets[releaseTarget] = {
-          executor: '@piper/nx:release',
+          executor: '@piper-dev/nx:release',
           dependsOn: ['build'],
           cache: false,
           options: {},
         };
       }
       if (isConsumer) {
-        targets[snapshotTarget] = { executor: '@piper/nx:snapshot', cache: false, options: {} };
+        targets[snapshotTarget] = { executor: '@piper-dev/nx:snapshot', cache: false, options: {} };
       }
       results.push([file, { projects: { [projectRoot]: { targets } } }]);
     }

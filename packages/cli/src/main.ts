@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { NpmAdapter } from '@piper/adapter-npm';
-import { PnpmAdapter } from '@piper/adapter-pnpm';
+import { NpmAdapter } from '@piper-dev/adapter-npm';
+import { PnpmAdapter } from '@piper-dev/adapter-pnpm';
 import {
   CONFIG_FILE,
   ExitCode,
@@ -17,7 +17,7 @@ import {
   type ExecutionPlan,
   type PackageManagerAdapter,
   type PiperConfig,
-} from '@piper/core';
+} from '@piper-dev/core';
 import { renderDiff, renderGraph, renderPlan, renderStatus } from './render.js';
 
 export const USAGE = `piper — independent versions and dependency isolation for monorepos
@@ -98,7 +98,7 @@ async function selectAdapter(root: string, config: PiperConfig): Promise<Package
 async function createEngine(root: string, useNx: boolean, io: Io, quiet: boolean): Promise<Piper> {
   if (useNx && (await exists(path.join(root, 'nx.json')))) {
     try {
-      const nx = (await import('@piper/nx')) as typeof import('@piper/nx');
+      const nx = (await import('@piper-dev/nx')) as typeof import('@piper-dev/nx');
       return await nx.createPiper(root);
     } catch (e) {
       if (!quiet) io.err(`warning: could not use the Nx project graph (${(e as Error).message}); falling back to piper.json globs`);
@@ -146,7 +146,7 @@ export async function main(argv: string[], io: Io = stdio): Promise<number> {
       );
       const config = initialConfig({ packages: packages.length ? packages : undefined });
       if (!dryRun) await fs.writeFile(file, stableStringify(config));
-      const hint = hasNx ? '\nNx detected: run `nx g @piper/nx:init` to also register the Nx plugin.' : '';
+      const hint = hasNx ? '\nNx detected: run `nx g @piper-dev/nx:init` to also register the Nx plugin.' : '';
       emit({ created: !dryRun, file, config }, `${dryRun ? '[dry-run] would create' : 'Created'} ${CONFIG_FILE}${hint}`);
       return ExitCode.Ok;
     }
@@ -169,7 +169,7 @@ export async function main(argv: string[], io: Io = stdio): Promise<number> {
         const status = await piper.status();
         let affected: string[] | undefined;
         if (o.affected) {
-          const nx = (await import('@piper/nx')) as typeof import('@piper/nx');
+          const nx = (await import('@piper-dev/nx')) as typeof import('@piper-dev/nx');
           affected = await nx.affectedPackages(piper, req(o.base, '--base=<git ref> for --affected'), o.head);
         }
         emit({ ...status, affected }, renderStatus(status, affected));

@@ -1,9 +1,9 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { NpmAdapter } from '@piper/adapter-npm';
-import { PnpmAdapter } from '@piper/adapter-pnpm';
-import type { PackageManagerAdapter, PiperConfig } from '@piper/core';
-import { loadConfig, Piper } from '@piper/core';
+import { NpmAdapter } from '@piper-dev/adapter-npm';
+import { PnpmAdapter } from '@piper-dev/adapter-pnpm';
+import type { PackageManagerAdapter, PiperConfig } from '@piper-dev/core';
+import { loadConfig, Piper } from '@piper-dev/core';
 import { NxWorkspaceProvider } from './nx-workspace-provider.js';
 
 export async function selectAdapter(root: string, config: PiperConfig): Promise<PackageManagerAdapter> {

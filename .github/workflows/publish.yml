@@ -1,0 +1,42 @@
+name: Publish to npm
+
+# Publish every @piper-dev package whose version isn't on npm yet.
+# Trigger: create a GitHub release (or run manually from the Actions tab).
+# Requires the repository secret NPM_TOKEN (an npm "Automation" or granular
+# token with publish rights to the @piper-dev organization).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - name: Publish packages in dependency order
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          for p in core adapter-npm adapter-pnpm nx cli; do
+            name=$(node -p "require('./packages/$p/package.json').name")
+            version=$(node -p "require('./packages/$p/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "skip  $name@$version (already published)"
+            else
+              echo "publish $name@$version"
+              (cd "packages/$p" && npm publish --provenance --access public)
+            fi
+          done

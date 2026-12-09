@@ -1,5 +1,5 @@
 {
-  "name": "@piper/nx",
+  "name": "@piper-dev/nx",
   "version": "0.1.0",
   "description": "Nx plugin for Piper: Project Graph integration, inferred release/snapshot targets, generators and executors.",
   "license": "MIT",
@@ -54,9 +54,9 @@
     "migrations": "./migrations.json"
   },
   "dependencies": {
-    "@piper/core": "0.1.0",
-    "@piper/adapter-npm": "0.1.0",
-    "@piper/adapter-pnpm": "0.1.0",
+    "@piper-dev/core": "0.1.0",
+    "@piper-dev/adapter-npm": "0.1.0",
+    "@piper-dev/adapter-pnpm": "0.1.0",
     "@nx/devkit": ">=20.0.0 <23.0.0"
   },
   "engines": {

@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import type { ApplySnapshotInput, ManifestChange, PackageManagerAdapter } from '@piper/core';
-import { dependencyModeFor, exists, loadConfig } from '@piper/core';
-import { rewriteManifest, tarballSpec } from '@piper/adapter-npm';
+import type { ApplySnapshotInput, ManifestChange, PackageManagerAdapter } from '@piper-dev/core';
+import { dependencyModeFor, exists, loadConfig } from '@piper-dev/core';
+import { rewriteManifest, tarballSpec } from '@piper-dev/adapter-npm';
 
 /**
  * pnpm adapter. Manifests are rewritten exactly like npm (file: tarballs),

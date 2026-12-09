@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import type { ApplySnapshotInput, ManifestChange, PackageManagerAdapter } from '@piper/core';
-import { dependencyModeFor, exists, loadConfig } from '@piper/core';
+import type { ApplySnapshotInput, ManifestChange, PackageManagerAdapter } from '@piper-dev/core';
+import { dependencyModeFor, exists, loadConfig } from '@piper-dev/core';
 import { rewriteManifest, tarballSpec } from './manifest.js';
 
 export { rewriteManifest, tarballSpec, isPiperSpec } from './manifest.js';

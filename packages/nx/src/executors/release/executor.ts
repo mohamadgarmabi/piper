@@ -1,5 +1,5 @@
 import type { ExecutorContext } from '@nx/devkit';
-import type { BumpType } from '@piper/core';
+import type { BumpType } from '@piper-dev/core';
 import { createPiper } from '../../create-piper.js';
 import { packageNameOf, run } from '../shared.js';
 

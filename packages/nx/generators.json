@@ -1,0 +1,10 @@
+{
+  "name": "@piper/nx",
+  "generators": {
+    "init": {
+      "factory": "./dist/src/generators/init/generator.js",
+      "schema": "./src/generators/init/schema.json",
+      "description": "Initialize Piper in an existing Nx workspace."
+    }
+  }
+}

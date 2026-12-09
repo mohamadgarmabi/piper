@@ -1,0 +1,48 @@
+{
+  "name": "@piper/nx",
+  "version": "0.1.0",
+  "description": "Nx plugin for Piper: Project Graph integration, inferred release/snapshot targets, generators and executors.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/src/plugin.d.ts",
+      "default": "./dist/src/plugin.js"
+    },
+    "./schema.json": "./schema.json",
+    "./generators.json": "./generators.json",
+    "./executors.json": "./executors.json",
+    "./migrations.json": "./migrations.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/src",
+    "src/**/schema.json",
+    "schema.json",
+    "generators.json",
+    "executors.json",
+    "migrations.json"
+  ],
+  "generators": "./generators.json",
+  "executors": "./executors.json",
+  "nx-migrations": {
+    "migrations": "./migrations.json"
+  },
+  "dependencies": {
+    "@piper/core": "0.1.0",
+    "@piper/adapter-npm": "0.1.0",
+    "@piper/adapter-pnpm": "0.1.0"
+  },
+  "peerDependencies": {
+    "@nx/devkit": ">=20.0.0 <23.0.0"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

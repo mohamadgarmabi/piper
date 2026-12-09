@@ -1,8 +1,12 @@
 # Piper
 
+[![Docs](https://img.shields.io/badge/docs-mohamadgarmabi.github.io%2Fpiper-0f766e)](https://mohamadgarmabi.github.io/piper/)
+[![CI](https://github.com/mohamadgarmabi/piper/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamadgarmabi/piper/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Independent version management and dependency isolation for monorepos.
 
-**Docs:** https://mohamadgarmabi.github.io/piper/
+📖 **Documentation: [mohamadgarmabi.github.io/piper](https://mohamadgarmabi.github.io/piper/)** — what Piper fixes, quick start, commands and configuration.
 
 Applications in a monorepo usually consume their sibling packages through workspace links, so every change to `packages/ui` immediately flows into every app. Piper changes that: packages are released as **immutable, content-addressed artifacts**, and each application consumes **explicitly selected versions** recorded in its own **dependency snapshot**.
 
@@ -104,6 +108,7 @@ Commit `.piper/` (except `tmp/` and `lock`) so snapshots are reproducible on eve
 
 ## Docs
 
+- [Documentation site](https://mohamadgarmabi.github.io/piper/)
 - [Architecture](docs/architecture.md)
 - [Dependency modes and their limitations](docs/dependency-modes.md)
 

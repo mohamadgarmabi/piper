@@ -1,6 +1,6 @@
 /**
  * Self-contained SemVer 2.0.0 engine (parse, compare, bump, ranges).
- * Kept dependency-free so @piper/core has no runtime dependencies.
+ * Kept dependency-free so @piper-dev/core has no runtime dependencies.
  *
  * Range syntax follows npm: exact, `=`, `>`, `>=`, `<`, `<=`, `^`, `~`,
  * `x`/`*` wildcards, hyphen ranges (`1.2.3 - 2.0.0`), space-separated AND

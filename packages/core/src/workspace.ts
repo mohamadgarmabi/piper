@@ -48,7 +48,7 @@ async function expandDirs(root: string, patterns: string[]): Promise<string[]> {
 /**
  * Nx-independent workspace discovery: every directory matching the configured
  * globs that contains a package.json becomes a project. This is what keeps
- * @piper/core usable without Nx.
+ * @piper-dev/core usable without Nx.
  */
 export class FileSystemWorkspaceProvider implements WorkspaceProvider {
   readonly name = 'filesystem';

@@ -2,8 +2,8 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { ExecutorContext } from '@nx/devkit';
 import { logger } from '@nx/devkit';
-import type { ExecutionPlan } from '@piper/core';
-import { PiperError } from '@piper/core';
+import type { ExecutionPlan } from '@piper-dev/core';
+import { PiperError } from '@piper-dev/core';
 
 /** Map the Nx project being executed to its package.json name (what Piper uses). */
 export async function packageNameOf(context: ExecutorContext): Promise<string> {

@@ -1,5 +1,5 @@
 {
-  "name": "@piper/cli",
+  "name": "@piper-dev/cli",
   "version": "0.1.0",
   "description": "Command line interface for Piper.",
   "license": "MIT",
@@ -36,15 +36,15 @@
     "dist/src"
   ],
   "dependencies": {
-    "@piper/core": "0.1.0",
-    "@piper/adapter-npm": "0.1.0",
-    "@piper/adapter-pnpm": "0.1.0"
+    "@piper-dev/core": "0.1.0",
+    "@piper-dev/adapter-npm": "0.1.0",
+    "@piper-dev/adapter-pnpm": "0.1.0"
   },
   "peerDependencies": {
-    "@piper/nx": "0.1.0"
+    "@piper-dev/nx": "0.1.0"
   },
   "peerDependenciesMeta": {
-    "@piper/nx": {
+    "@piper-dev/nx": {
       "optional": true
     }
   },

@@ -1,7 +1,7 @@
 /**
  * Core domain model for Piper.
  *
- * Nothing in this file (or anywhere in @piper/core) may import Nx, Turborepo
+ * Nothing in this file (or anywhere in @piper-dev/core) may import Nx, Turborepo
  * or a specific package manager. Integrations are expressed as interfaces
  * (`WorkspaceProvider`, `PackageManagerAdapter`) that adapters implement.
  */
@@ -25,7 +25,7 @@ export interface WorkspaceProject {
   dependsOn: string[];
 }
 
-/** Source of workspace structure. Implemented by core (file globs) and by @piper/nx (Project Graph). */
+/** Source of workspace structure. Implemented by core (file globs) and by @piper-dev/nx (Project Graph). */
 export interface WorkspaceProvider {
   readonly name: string;
   listProjects(): Promise<WorkspaceProject[]>;

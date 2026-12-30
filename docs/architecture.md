@@ -1,20 +1,20 @@
 # Architecture
 
-Piper is a **core engine plus adapters**. The engine knows nothing about Nx or a particular package manager; those plug in through two interfaces defined in `@piper/core/src/types.ts`.
+Piper is a **core engine plus adapters**. The engine knows nothing about Nx or a particular package manager; those plug in through two interfaces defined in `@piper-dev/core/src/types.ts`.
 
 ```
-            ┌──────────── @piper/cli ────────────┐      ┌──── @piper/nx ────┐
+            ┌──────────── @piper-dev/cli ────────────┐      ┌──── @piper-dev/nx ────┐
             │ parse args, render plans, exit codes│      │ plugin, generator, │
             └───────────────┬─────────────────────┘      │ executors          │
                             │                            └─────────┬──────────┘
                             ▼                                      ▼
-   ┌──────────────────────────────── @piper/core ─────────────────────────────────┐
+   ┌──────────────────────────────── @piper-dev/core ─────────────────────────────────┐
    │ Piper (engine.ts) — every mutating method returns an ExecutionPlan           │
    │   semver · graph · dependency-resolver · artifact-store · snapshot-manager   │
    │   policy-engine · channels · isolation · config                              │
    │                                                                              │
    │   WorkspaceProvider  ◄── FileSystemWorkspaceProvider (core, globs)           │
-   │                      ◄── NxWorkspaceProvider (@piper/nx, Project Graph)      │
+   │                      ◄── NxWorkspaceProvider (@piper-dev/nx, Project Graph)      │
    │   PackageManagerAdapter ◄── NpmAdapter / PnpmAdapter                         │
    └──────────────────────────────────────────────────────────────────────────────┘
 ```

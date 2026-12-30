@@ -6,7 +6,7 @@ import type { DependencyMode, PiperConfig, ProjectOverride } from './types.js';
 export const CONFIG_FILE = 'piper.json';
 
 export const DEFAULT_CONFIG: PiperConfig = {
-  $schema: './node_modules/@piper/nx/schema.json',
+  $schema: './node_modules/@piper-dev/nx/schema.json',
   versioning: { strategy: 'independent', source: 'cli' },
   packages: { include: ['packages/*', 'libs/*'], exclude: [] },
   consumers: { include: ['apps/*'], exclude: [], dependencyMode: 'snapshot' },

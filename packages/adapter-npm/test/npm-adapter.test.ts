@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
-import type { DependencySnapshot, WorkspaceProject } from '@piper/core';
+import type { DependencySnapshot, WorkspaceProject } from '@piper-dev/core';
 import { NpmAdapter } from '../src/index.js';
 
 async function workspace(appPkg: object, lock?: object) {

@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import type { ApplySnapshotInput, ManifestChange } from '@piper/core';
-import { toPosix, writeFileAtomic } from '@piper/core';
+import type { ApplySnapshotInput, ManifestChange } from '@piper-dev/core';
+import { toPosix, writeFileAtomic } from '@piper-dev/core';
 
 const FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'] as const;
 type Field = (typeof FIELDS)[number];

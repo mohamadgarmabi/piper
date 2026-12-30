@@ -1,5 +1,5 @@
 {
-  "name": "@piper/nx",
+  "name": "@piper-dev/nx",
   "generators": {
     "init": {
       "factory": "./dist/src/generators/init/generator.js",
